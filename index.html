@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Last Star ✨</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#000;
+    color:white;
+    font-family:Arial, sans-serif;
+    overflow-x:hidden;
+}
+
+/* SCENES */
+.scene{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    position:relative;
+    padding:40px;
+}
+
+.text{
+    max-width:700px;
+    font-size:1.4rem;
+    line-height:1.8;
+    opacity:0;
+    transform:translateY(20px);
+    transition:1.5s ease;
+}
+
+.scene.active .text{
+    opacity:1;
+    transform:translateY(0);
+}
+
+/* SKY */
+#sky{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:-1;
+    overflow:hidden;
+}
+
+/* STAR */
+.star{
+    position:absolute;
+    width:2px;
+    height:2px;
+    background:white;
+    border-radius:50%;
+    opacity:.4;
+    animation:twinkle 3s infinite;
+}
+
+@keyframes twinkle{
+    0%,100%{opacity:.2;}
+    50%{opacity:1;}
+}
+
+/* MAIN STAR */
+.main-star{
+    position:absolute;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:white;
+    box-shadow:0 0 25px white;
+}
+
+/* SHOOTING STAR */
+.shooting{
+    position:fixed;
+    width:2px;
+    height:120px;
+    background:linear-gradient(white,transparent);
+    transform:rotate(45deg);
+    opacity:0;
+}
+
+/* BUTTON */
+button{
+    margin-top:20px;
+    padding:12px 26px;
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎧 MUSIC -->
+<audio id="bgm" loop>
+  <source src="Rachmaninoff - Piano Concerto 2 (Best Part) HD (1).mp3" type="audio/mpeg">
+</audio>
+
+<div id="sky"></div>
+<div class="shooting" id="shooting"></div>
+
+<!-- SCENES -->
+<div class="scene"><div class="text">
+There was a time when I thought one star was all I needed.
+</div></div>
+
+<div class="scene"><div class="text">
+I watched that star every night.<br>
+It became part of my sky.
+</div></div>
+
+<div class="scene"><div class="text">
+Then one day...<br>
+it felt farther away.
+</div></div>
+
+<div class="scene"><div class="text">
+One day, it disappeared beyond the horizon.
+</div></div>
+
+<div class="scene"><div class="text">
+For a while... I only searched for the one I lost.
+</div></div>
+
+<div class="scene"><div class="text">
+Then I noticed something.<br><br>
+The sky was never empty.
+</div></div>
+
+<div class="scene"><div class="text">
+You were never my whole sky.<br><br>
+You were one beautiful star in it.
+</div></div>
+
+<div class="scene"><div class="text">
+Thank you.
+<br><br>
+<button onclick="end()">Continue Forward →</button>
+</div></div>
+
+<div class="scene" id="end"><div class="text">
+The night goes on.<br>
+And so do I.
+</div></div>
+
+<script>
+
+const sky = document.getElementById("sky");
+const scenes = document.querySelectorAll(".scene");
+const bgm = document.getElementById("bgm");
+
+/* =========================
+   STARFIELD
+========================= */
+
+for(let i=0;i<200;i++){
+    const star = document.createElement("div");
+    star.classList.add("star");
+
+    star.style.left = Math.random()*100+"%";
+    star.style.top = Math.random()*100+"%";
+    star.style.animationDelay = Math.random()*3+"s";
+
+    sky.appendChild(star);
+}
+
+/* MAIN STAR */
+const mainStar = document.createElement("div");
+mainStar.classList.add("main-star");
+sky.appendChild(mainStar);
+
+mainStar.style.left="50%";
+mainStar.style.top="40%";
+
+/* =========================
+   SCENE SYSTEM
+========================= */
+
+const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+        if(entry.isIntersecting){
+            entry.target.classList.add("active");
+        }
+    });
+},{threshold:0.6});
+
+scenes.forEach(s=>observer.observe(s));
+
+/* =========================
+   SMOOTH STAR MOVEMENT
+========================= */
+
+let targetIndex = 0;
+let currentIndex = 0;
+
+window.addEventListener("scroll", ()=>{
+    targetIndex = Math.round(window.scrollY / window.innerHeight);
+});
+
+function lerp(a,b,t){
+    return a + (b-a)*t;
+}
+
+/* =========================
+   MUSIC START (USER INTERACTION REQUIRED)
+========================= */
+
+window.addEventListener("click", () => {
+    if(bgm.paused){
+        bgm.volume = 0;
+
+        bgm.play().then(() => {
+            // fade in
+            let v = 0;
+            const fade = setInterval(() => {
+                v += 0.02;
+                bgm.volume = Math.min(v, 0.4);
+                if(v >= 0.4) clearInterval(fade);
+            }, 100);
+        }).catch(()=>{});
+    }
+}, { once: true });
+
+/* =========================
+   ANIMATION LOOP
+========================= */
+
+function animate(){
+
+    currentIndex = lerp(currentIndex, targetIndex, 0.08);
+
+    mainStar.style.top = (40 - currentIndex*8) + "%";
+    mainStar.style.left = (50 + Math.sin(currentIndex)*6) + "%";
+
+    sky.style.transform = `translateY(${currentIndex * -2}px)`;
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+/* =========================
+   SHOOTING STAR
+========================= */
+
+setInterval(()=>{
+
+    const s = document.getElementById("shooting");
+
+    s.style.opacity = 1;
+    s.style.top = "-100px";
+    s.style.left = Math.random()*80 + "%";
+
+    s.animate([
+        {transform:"translate(0,0)",opacity:1},
+        {transform:"translate(300px,600px)",opacity:0}
+    ],{
+        duration:2000,
+        easing:"linear"
+    });
+
+},12000);
+
+/* =========================
+   END
+========================= */
+
+function end(){
+    document.getElementById("end").classList.add("active");
+    window.scrollTo({
+        top: document.body.scrollHeight,
+        behavior:"smooth"
+    });
+}
+
+</script>
+
+</body>
+</html>
